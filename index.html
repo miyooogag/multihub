@@ -239,44 +239,10 @@
           <p>Semua akun Muse kamu, satu tempat.</p>
         </div>
       </div>
-      <div class="stats">
-        <div class="stat"><b id="stat-accounts">0</b><span>Akun Muse</span></div>
-        <div class="stat"><b id="stat-ready">0</b><span>Siap dipakai</span></div>
-        <div class="stat"><b id="stat-groups">0</b><span>Grup</span></div>
-      </div>
-      <div class="top-quota">Kuota terbanyak: <b id="top-quota">—</b></div>
       <button class="btn-primary" id="btn-add-account">+ Tambah Akun Muse</button>
     </div>
 
-    <div class="section">
-      <div class="section-title">Lanjut Terakhir</div>
-      <div id="recent-list"></div>
-    </div>
-
-    <div class="section">
-      <div class="section-title">Perlu Perhatian</div>
-      <div id="attention-box" class="card muted">Tidak ada akun bermasalah.</div>
-    </div>
-
-    <div class="section">
-      <div class="section-title">Aksi Cepat</div>
-      <div class="quick">
-        <button class="quick-card" id="btn-send-agent">
-          <b>Kirim ke Agen</b><span>Teks, link, dan berkas</span>
-        </button>
-        <button class="quick-card" id="btn-recharge">
-          <b>Recharge Token</b><span>Isi token akun tujuan</span>
-        </button>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-title">Ringkasan Kuota</div>
-      <div class="card">
-        <div class="quota-total"><span class="muted">Total kuota semua akun</span><b id="quota-total">0</b></div>
-        <div id="quota-bars"></div>
-      </div>
-    </div>
+    <div id="home-account-list"></div>
   </section>
 
   <!-- ============ AKUN ============ -->
@@ -314,6 +280,7 @@
       <div class="quota-total"><span class="muted">Total kuota semua akun</span><b id="toko-total">0</b></div>
       <div class="quota-total" style="margin-top:10px"><span class="muted">Total token pernah diisi</span><b id="toko-recharged">0</b></div>
     </div>
+    <button class="btn-primary" id="btn-recharge" style="margin:0 0 16px">Recharge Token</button>
     <div class="section-title">Riwayat Isi Token</div>
     <div class="card" id="history-list"></div>
   </section>
@@ -322,6 +289,7 @@
   <section class="view" id="view-skill">
     <h1 style="font-size:22px;margin:6px 0 4px">Skill</h1>
     <p class="muted" style="margin-bottom:16px">Template pesan siap pakai untuk dikirim ke agen. Ketuk "Pakai template" untuk mengisi pesan, lalu kirim atau salin.</p>
+    <button class="btn-primary" id="btn-send-agent" style="margin:0 0 16px">Kirim ke Agen</button>
     <div id="template-list"></div>
   </section>
 
@@ -603,57 +571,23 @@ for (var mb = 0; mb < modalBgs.length; mb++) {
 
 /* ---------- Render: Beranda ---------- */
 function renderHome(){
-  var ready = state.accounts.filter(function(a){ return a.status === 'ready'; }).length;
-  $('stat-accounts').textContent = state.accounts.length;
-  $('stat-ready').textContent = ready;
-  $('stat-groups').textContent = state.groups.length;
-
-  var top = null;
-  state.accounts.forEach(function(a){
-    if (!top || (Number(a.quota) || 0) > (Number(top.quota) || 0)) top = a;
-  });
-  $('top-quota').textContent = top ? (top.name + ' — ' + fmtTokens(top.quota)) : '—';
-
-  // Lanjut terakhir
-  var recent = state.accounts.slice().sort(function(a, b){
-    return (b.lastUsed || 0) - (a.lastUsed || 0);
-  }).slice(0, 5);
-  var rl = $('recent-list');
-  if (!recent.length) {
-    rl.innerHTML = '<div class="card empty">Belum ada akun. Ketuk "+ Tambah Akun Muse" untuk menambahkan akun pertama kamu.</div>';
-  } else {
-    rl.innerHTML = recent.map(function(a){ return accountRow(a, true); }).join('');
+  var list = $('home-account-list');
+  if (!state.accounts.length) {
+    list.innerHTML = '<div class="card empty">Belum ada akun. Ketuk "+ Tambah Akun Muse" untuk menambahkan akun pertama kamu.</div>';
+    return;
   }
-
-  // Perlu perhatian
-  var issues = state.accounts.filter(function(a){ return a.status === 'issue'; });
-  var ab = $('attention-box');
-  if (!issues.length) {
-    ab.className = 'card muted';
-    ab.textContent = 'Tidak ada akun bermasalah.';
-  } else {
-    ab.className = 'card';
-    ab.innerHTML = issues.map(function(a){
-      return '<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.07)"><b>' + esc(a.name) + '</b><br><span class="muted" style="font-size:13px">' + esc(a.email) + (a.notes ? ' — ' + esc(a.notes) : '') + '</span></div>';
-    }).join('');
-  }
-
-  // Ringkasan kuota
-  var total = state.accounts.reduce(function(s, a){ return s + (Number(a.quota) || 0); }, 0);
-  $('quota-total').textContent = fmtTokens(total);
-  var qb = $('quota-bars');
-  var byQuota = state.accounts.slice().sort(function(a, b){ return (Number(b.quota) || 0) - (Number(a.quota) || 0); }).slice(0, 5);
-  if (!byQuota.length) {
-    qb.innerHTML = '<p class="muted" style="margin-top:12px">Belum ada kuota. Tambah akun dan isi tokennya lewat Recharge Token.</p>';
-  } else {
-    var max = Math.max.apply(null, byQuota.map(function(a){ return Number(a.quota) || 0; })) || 1;
-    qb.innerHTML = byQuota.map(function(a){
-      var q = Number(a.quota) || 0;
-      var pct = Math.max(q > 0 ? 4 : 0, Math.round(q / max * 100));
-      return '<div class="quota-row"><div class="lbl"><span>' + esc(a.name) + '</span><b>' + fmtTokens(q) + '</b></div>' +
-        '<div class="bar"><i style="width:' + pct + '%"></i></div></div>';
-    }).join('');
-  }
+  list.innerHTML = state.accounts.map(function(a){
+    var initial = (a.name || '?').trim().charAt(0).toUpperCase();
+    return '<div class="acct" data-acct="' + esc(a.id) + '">' +
+      '<div class="avatar">' + esc(initial) + '</div>' +
+      '<div class="acct-info">' +
+        '<b>' + esc(a.name) + '</b>' +
+        '<span>' + esc(a.email) + '</span>' +
+        '<div class="row-actions">' +
+          '<button class="btn accent" data-act="proxy" data-id="' + esc(a.id) + '">Buka via Proxy Jerman</button>' +
+        '</div>' +
+      '</div></div>';
+  }).join('');
 }
 
 /* ---------- Kartu akun ---------- */
