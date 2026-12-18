@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>MultiHub — Semua akun Muse kamu, satu tempat.</title>
+<style>
+  :root{
+    --bg:#150a24;
+    --bg2:#1e1136;
+    --card:#2b1d4e;
+    --card2:#372763;
+    --card3:#241740;
+    --border:#4a3580;
+    --text:#f2ecff;
+    --muted:#b9a8dd;
+    --muted2:#8f7cc0;
+    --accent:#a78bfa;
+    --accent2:#8b5cf6;
+    --btn:#f7f2e9;
+    --btn-text:#241640;
+    --ok:#4ade80;
+    --warn:#fbbf24;
+    --danger:#f87171;
+    --radius:20px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    min-height:100vh;
+  }
+  .app{max-width:480px;margin:0 auto;padding:14px 14px 110px}
+  button{font-family:inherit;cursor:pointer}
+  input,select,textarea{font-family:inherit;font-size:15px;color:var(--text)}
+  a{color:var(--accent)}
+
+  /* ---------- Header ---------- */
+  .hero{
+    background:linear-gradient(160deg,#4a2f86 0%,#33205f 55%,#241744 100%);
+    border-radius:26px;
+    padding:22px 18px 18px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  .hero-top{display:flex;align-items:center;gap:14px}
+  .logo{
+    width:56px;height:56px;flex:0 0 56px;border-radius:16px;
+    background:linear-gradient(140deg,#7c3aed,#4c1d95 60%,#2e1065);
+    display:flex;align-items:center;justify-content:center;
+    font-size:26px;font-weight:800;color:#fff;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.15);
+  }
+  .hero h1{font-size:26px;line-height:1.1;letter-spacing:.2px}
+  .hero p{color:#d6c8f5;font-size:14px;margin-top:5px}
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:18px}
+  .stat{
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:16px;padding:12px 6px 10px;text-align:center;
+  }
+  .stat b{display:block;font-size:26px;line-height:1.1}
+  .stat span{font-size:12px;color:#cfc2ee}
+  .top-quota{
+    margin-top:12px;background:rgba(0,0,0,.28);
+    border-radius:12px;padding:11px 14px;font-size:14px;color:#e6dcff;
+  }
+  .top-quota b{color:#fff}
+  .btn-primary{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;margin-top:14px;padding:15px;border:none;border-radius:16px;
+    background:var(--btn);color:var(--btn-text);
+    font-size:16px;font-weight:700;
+  }
+  .btn-primary:active{transform:scale(.98)}
+
+  /* ---------- Sections ---------- */
+  .section{margin-top:26px}
+  .section-title{
+    font-size:12px;font-weight:700;letter-spacing:2px;color:var(--muted);
+    text-transform:uppercase;margin-bottom:12px;
+  }
+  .card{
+    background:var(--card);border:1px solid rgba(255,255,255,.05);
+    border-radius:var(--radius);padding:14px;
+  }
+  .muted{color:var(--muted);font-size:14px}
+  .empty{padding:18px 14px;text-align:center;color:var(--muted);font-size:14px}
+
+  /* ---------- Account rows ---------- */
+  .acct{
+    display:flex;align-items:center;gap:12px;
+    background:var(--card);border:1px solid rgba(255,255,255,.05);
+    border-radius:18px;padding:12px;margin-bottom:10px;
+  }
+  .avatar{
+    width:48px;height:48px;flex:0 0 48px;border-radius:14px;
+    background:linear-gradient(140deg,#6d28d9,#3b0764);
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;font-weight:800;color:#fff;text-transform:uppercase;
+  }
+  .acct-info{flex:1;min-width:0}
+  .acct-info b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .acct-info span{font-size:13px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .badge{
+    display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;margin-top:4px;
+  }
+  .badge.ready{background:rgba(74,222,128,.15);color:var(--ok)}
+  .badge.issue{background:rgba(248,113,113,.15);color:var(--danger)}
+  .quota-chip{font-size:12px;color:var(--accent);font-weight:700;margin-top:2px;display:block}
+  .icon-btn{
+    background:var(--card2);border:1px solid var(--border);color:var(--text);
+    width:38px;height:38px;border-radius:12px;font-size:17px;flex:0 0 38px;
+  }
+  .row-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .btn{
+    padding:9px 13px;border-radius:12px;border:1px solid var(--border);
+    background:var(--card2);color:var(--text);font-size:13px;font-weight:600;
+  }
+  .btn.accent{background:var(--accent2);border-color:var(--accent2);color:#fff}
+  .btn.danger{background:transparent;border-color:rgba(248,113,113,.5);color:var(--danger)}
+  .btn.ghost{background:transparent}
+  .btn.block{width:100%;padding:13px;font-size:15px}
+
+  /* ---------- Quick actions ---------- */
+  .quick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .quick-card{
+    background:var(--card);border:1px solid rgba(255,255,255,.05);
+    border-radius:18px;padding:16px 14px;text-align:left;color:var(--text);
+  }
+  .quick-card b{display:block;font-size:16px;margin-bottom:5px}
+  .quick-card span{font-size:13px;color:var(--muted);line-height:1.35;display:block}
+
+  /* ---------- Quota summary ---------- */
+  .quota-total{display:flex;justify-content:space-between;align-items:baseline}
+  .quota-total b{font-size:24px}
+  .quota-row{margin-top:12px}
+  .quota-row .lbl{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+  .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8b5cf6,#c4b5fd)}
+
+  /* ---------- Forms ---------- */
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:600}
+  .field input,.field select,.field textarea{
+    width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);
+    background:var(--bg2);outline:none;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+  .field textarea{min-height:90px;resize:vertical}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+  .chip{
+    padding:8px 12px;border-radius:99px;border:1px solid var(--border);
+    background:var(--card2);color:var(--text);font-size:13px;font-weight:600;
+  }
+  .chip.on{background:var(--accent2);border-color:var(--accent2);color:#fff}
+  .hint{font-size:12px;color:var(--muted2);line-height:1.5;margin-top:6px}
+
+  /* ---------- Modal ---------- */
+  .modal-bg{
+    position:fixed;inset:0;background:rgba(10,4,20,.75);
+    display:none;align-items:flex-end;justify-content:center;z-index:50;
+  }
+  .modal-bg.open{display:flex}
+  .modal{
+    width:100%;max-width:480px;max-height:88vh;overflow-y:auto;
+    background:var(--bg2);border-radius:26px 26px 0 0;padding:20px 18px 28px;
+    border:1px solid var(--border);
+  }
+  .modal h2{font-size:19px;margin-bottom:4px}
+  .modal .sub{font-size:13px;color:var(--muted);margin-bottom:16px}
+  .modal-actions{display:flex;gap:10px;margin-top:6px}
+  .modal-actions .btn{flex:1;padding:13px;font-size:15px}
+
+  /* ---------- Bottom nav ---------- */
+  .nav{
+    position:fixed;left:50%;transform:translateX(-50%);bottom:0;
+    width:100%;max-width:480px;z-index:40;
+    background:rgba(30,17,54,.97);border-top:1px solid var(--border);
+    display:grid;grid-template-columns:repeat(6,1fr);
+    padding:8px 4px calc(10px + env(safe-area-inset-bottom));
+  }
+  .nav button{
+    background:none;border:none;color:var(--muted2);
+    font-size:10px;font-weight:600;display:flex;flex-direction:column;
+    align-items:center;gap:3px;padding:6px 0;border-radius:12px;
+  }
+  .nav button .ic{font-size:19px;line-height:1}
+  .nav button.active{color:#fff;background:rgba(139,92,246,.25)}
+
+  /* ---------- Misc views ---------- */
+  .toolbar{display:flex;gap:8px;margin-bottom:12px}
+  .toolbar input{
+    flex:1;padding:11px 12px;border-radius:12px;border:1px solid var(--border);
+    background:var(--bg2);outline:none;
+  }
+  .filter-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .history-item{
+    display:flex;justify-content:space-between;gap:10px;
+    padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px;
+  }
+  .history-item:last-child{border-bottom:none}
+  .history-item small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  .history-item .amt{font-weight:700;color:var(--ok);white-space:nowrap}
+  .template{margin-bottom:12px}
+  .template b{display:block;font-size:15px;margin-bottom:4px}
+  .template p{font-size:13px;color:var(--muted);line-height:1.5}
+  .template .row-actions{margin-top:10px}
+  .guide{font-size:14px;color:#ddd2f5;line-height:1.65}
+  .guide ol{padding-left:20px}
+  .guide li{margin-bottom:8px}
+  .guide b{color:#fff}
+  .danger-zone{border:1px solid rgba(248,113,113,.4);border-radius:16px;padding:14px;margin-top:16px}
+  .toast{
+    position:fixed;left:50%;transform:translateX(-50%) translateY(20px);
+    bottom:92px;background:#3b2a63;color:#fff;padding:12px 18px;border-radius:99px;
+    font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:60;
+    box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:92vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .view{display:none}
+  .view.active{display:block}
+  .note-item{padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px}
+  .note-item:last-child{border-bottom:none}
+  .note-item small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ BERANDA ============ -->
+  <section class="view active" id="view-beranda">
+    <div class="hero">
+      <div class="hero-top">
+        <div class="logo">M</div>
+        <div>
+          <h1>MultiHub</h1>
+          <p>Semua akun Muse kamu, satu tempat.</p>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="stat-accounts">0</b><span>Akun Muse</span></div>
+        <div class="stat"><b id="stat-ready">0</b><span>Siap dipakai</span></div>
+        <div class="stat"><b id="stat-groups">0</b><span>Grup</span></div>
+      </div>
+      <div class="top-quota">Kuota terbanyak: <b id="top-quota">—</b></div>
+      <button class="btn-primary" id="btn-add-account">+ Tambah Akun Muse</button>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Lanjut Terakhir</div>
+      <div id="recent-list"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Perlu Perhatian</div>
+      <div id="attention-box" class="card muted">Tidak ada akun bermasalah.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Aksi Cepat</div>
+      <div class="quick">
+        <button class="quick-card" id="btn-send-agent">
+          <b>Kirim ke Agen</b><span>Teks, link, dan berkas</span>
+        </button>
+        <button class="quick-card" id="btn-recharge">
+          <b>Recharge Token</b><span>Isi token akun tujuan</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Ringkasan Kuota</div>
+      <div class="card">
+        <div class="quota-total"><span class="muted">Total kuota semua akun</span><b id="quota-total">0</b></div>
+        <div id="quota-bars"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ AKUN ============ -->
+  <section class="view" id="view-akun">
+    <h1 style="font-size:22px;margin:6px 0 4px">Akun Muse</h1>
+    <p class="muted" style="margin-bottom:16px">Semua akun Muse kamu. Ketuk akun untuk membukanya lewat proxy.</p>
+    <div class="toolbar">
+      <input id="search-account" type="search" placeholder="Cari nama atau email…" autocomplete="off">
+    </div>
+    <div class="filter-row">
+      <button class="chip on" data-filter="all">Semua</button>
+      <button class="chip" data-filter="ready">Siap dipakai</button>
+      <button class="chip" data-filter="issue">Bermasalah</button>
+    </div>
+    <button class="btn-primary" id="btn-add-account-2" style="margin:0 0 16px">+ Tambah Akun Muse</button>
+    <div id="account-list"></div>
+  </section>
+
+  <!-- ============ GRUP ============ -->
+  <section class="view" id="view-grup">
+    <h1 style="font-size:22px;margin:6px 0 4px">Grup</h1>
+    <p class="muted" style="margin-bottom:16px">Kelompokkan akun Muse kamu, misalnya per pembeli atau per keperluan.</p>
+    <div class="toolbar">
+      <input id="new-group-name" type="text" placeholder="Nama grup baru…" maxlength="40">
+      <button class="btn accent" id="btn-create-group">Buat</button>
+    </div>
+    <div id="group-list"></div>
+  </section>
+
+  <!-- ============ TOKO ============ -->
+  <section class="view" id="view-toko">
+    <h1 style="font-size:22px;margin:6px 0 4px">Toko</h1>
+    <p class="muted" style="margin-bottom:16px">Total kuota dan riwayat isi token.</p>
+    <div class="card" style="margin-bottom:16px">
+      <div class="quota-total"><span class="muted">Total kuota semua akun</span><b id="toko-total">0</b></div>
+      <div class="quota-total" style="margin-top:10px"><span class="muted">Total token pernah diisi</span><b id="toko-recharged">0</b></div>
+    </div>
+    <div class="section-title">Riwayat Isi Token</div>
+    <div class="card" id="history-list"></div>
+  </section>
+
+  <!-- ============ SKILL ============ -->
+  <section class="view" id="view-skill">
+    <h1 style="font-size:22px;margin:6px 0 4px">Skill</h1>
+    <p class="muted" style="margin-bottom:16px">Template pesan siap pakai untuk dikirim ke agen. Ketuk "Pakai template" untuk mengisi pesan, lalu kirim atau salin.</p>
+    <div id="template-list"></div>
+  </section>
+
+  <!-- ============ SAYA ============ -->
+  <section class="view" id="view-saya">
+    <h1 style="font-size:22px;margin:6px 0 4px">Saya</h1>
+    <p class="muted" style="margin-bottom:16px">Pengaturan dan panduan singkat memakai proxy.</p>
+
+    <div class="section-title">Panduan Memakai Proxy</div>
+    <div class="card guide">
+      <ol>
+        <li>Buka akun dari tab <b>Beranda</b> atau <b>Akun</b>, lalu ketuk <b>Buka via Proxy US</b>. Muse AI akan dibuka lewat proxy US (Shifter) di tab baru.</li>
+        <li>Ikuti verifikasi "Verify you're human" di halaman proxy, lalu pilih <b>open muse.ai in the browser</b>.</li>
+        <li><b>Penting:</b> lewat IP US, Muse bisa meminta <b>verifikasi umur</b> (kartu kredit atau akun Instagram/Facebook). Jangan isi kartu sembarangan, dan jangan pernah kirim detail kartu ke siapa pun.</li>
+        <li>Lewat jaringan Indonesia langsung, biasanya tidak ada verifikasi umur, tapi akun baru masuk <b>daftar tunggu</b>. Jangan pernah tekan tombol "Gabung ke daftar tunggu".</li>
+        <li>Satu akun baru hanya bisa redeem <b>1 kode undangan seumur hidup</b>, dalam <b>48 jam pertama</b> setelah akun dibuat.</li>
+        <li>MultiHub ini hanya mencatat kuota. Token asli hanya bertambah lewat redeem kode undangan di aplikasi Muse.</li>
+      </ol>
+    </div>
+
+    <div class="section-title" style="margin-top:22px">Data</div>
+    <div class="card">
+      <p class="muted" style="margin-bottom:12px">Semua data (akun, grup, riwayat) hanya tersimpan di browser ini (localStorage). Tidak ada data yang dikirim ke server mana pun.</p>
+      <div class="row-actions" style="margin-top:0">
+        <button class="btn" id="btn-export">Ekspor Data (JSON)</button>
+        <button class="btn" id="btn-import">Impor Data</button>
+        <input type="file" id="import-file" accept="application/json" style="display:none">
+      </div>
+    </div>
+
+    <div class="danger-zone">
+      <b style="color:var(--danger)">Zona Berbahaya</b>
+      <p class="muted" style="margin:8px 0 12px">Hapus semua akun, grup, dan riwayat yang tersimpan di browser ini.</p>
+      <button class="btn danger" id="btn-reset">Hapus Semua Data</button>
+    </div>
+  </section>
+</div>
+
+<!-- ============ NAVIGASI BAWAH ============ -->
+<nav class="nav">
+  <button data-view="beranda" class="active"><span class="ic">⌂</span>Beranda</button>
+  <button data-view="akun"><span class="ic">◉</span>Akun</button>
+  <button data-view="grup"><span class="ic">▦</span>Grup</button>
+  <button data-view="toko"><span class="ic">▤</span>Toko</button>
+  <button data-view="skill"><span class="ic">✦</span>Skill</button>
+  <button data-view="saya"><span class="ic">○</span>Saya</button>
+</nav>
+
+<!-- ============ MODAL: TAMBAH/UBAH AKUN ============ -->
+<div class="modal-bg" id="modal-account">
+  <div class="modal">
+    <h2 id="account-modal-title">Tambah Akun Muse</h2>
+    <p class="sub">Tidak ada kolom kata sandi di sini. Data hanya tersimpan di browser kamu.</p>
+    <input type="hidden" id="f-acct-id">
+    <div class="field">
+      <label for="f-name">Nama akun</label>
+      <input id="f-name" type="text" placeholder="mis. mi" maxlength="40" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="f-email">Email</label>
+      <input id="f-email" type="email" placeholder="nama@freedomainmail.info" maxlength="80" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="f-status">Status</label>
+      <select id="f-status">
+        <option value="ready">Siap dipakai</option>
+        <option value="issue">Bermasalah</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-quota">Kuota token (angka, contoh: 1000000000 untuk 1 M)</label>
+      <input id="f-quota" type="number" min="0" step="1" placeholder="0">
+    </div>
+    <div class="field">
+      <label for="f-group">Grup</label>
+      <select id="f-group"></select>
+    </div>
+    <div class="field">
+      <label for="f-notes">Catatan</label>
+      <textarea id="f-notes" placeholder="Catatan tentang akun ini…" maxlength="300"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="btn-cancel-account">Batal</button>
+      <button class="btn accent" id="btn-save-account">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: RECHARGE TOKEN ============ -->
+<div class="modal-bg" id="modal-recharge">
+  <div class="modal">
+    <h2>Recharge Token</h2>
+    <p class="sub">Isi token akun tujuan. Kuota akun langsung bertambah dan tercatat di riwayat.</p>
+    <div class="field">
+      <label for="f-recharge-account">Akun tujuan</label>
+      <select id="f-recharge-account"></select>
+    </div>
+    <div class="field">
+      <label for="f-recharge-amount">Jumlah token</label>
+      <input id="f-recharge-amount" type="number" min="1" step="1" placeholder="mis. 1000000000">
+      <div class="chips" id="recharge-chips"></div>
+      <p class="hint">Chip cepat: 100 jt = 100.000.000 · 500 jt = 500.000.000 · 1 M = 1.000.000.000 · 3 M = 3.000.000.000 · 5 M = 5.000.000.000 · 10 M = 10.000.000.000</p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="btn-cancel-recharge">Batal</button>
+      <button class="btn accent" id="btn-do-recharge">Isi Token</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: KIRIM KE AGEN ============ -->
+<div class="modal-bg" id="modal-agent">
+  <div class="modal">
+    <h2>Kirim ke Agen</h2>
+    <p class="sub">Tulis teks, tempel link, atau catat nama berkas. Pesan tersimpan di bawah dan bisa disalin.</p>
+    <div class="field">
+      <label for="f-agent-text">Pesan</label>
+      <textarea id="f-agent-text" placeholder="Tulis pesan untuk agen…" maxlength="2000"></textarea>
+    </div>
+    <div class="field">
+      <label for="f-agent-file">Berkas (opsional — hanya nama berkas yang dicatat)</label>
+      <input id="f-agent-file" type="file">
+      <p class="hint" id="agent-file-hint"></p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="btn-cancel-agent">Batal</button>
+      <button class="btn accent" id="btn-save-agent">Simpan Pesan</button>
+    </div>
+    <div class="section-title" style="margin-top:20px">Pesan Tersimpan</div>
+    <div id="agent-notes-list"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Konstanta ---------- */
+var LS_KEY = 'multihub_v1';
+var PROXY_URL = 'https://shifter.io/web-proxy/browse?url=https%3A%2F%2Fmuse.ai%2F';
+var MUSE_URL = 'https://muse.ai/';
+var QUICK_AMOUNTS = [
+  { label: '100 jt', value: 100000000 },
+  { label: '500 jt', value: 500000000 },
+  { label: '1 M',    value: 1000000000 },
+  { label: '3 M',    value: 3000000000 },
+  { label: '5 M',    value: 5000000000 },
+  { label: '10 M',   value: 10000000000 }
+];
+var TEMPLATES = [
+  {
+    title: 'Buat Video Cerita',
+    desc: 'Minta agen membuat video cerita pendek dengan karakter dan adegan yang kamu tentukan.',
+    text: 'Buatkan video cerita 20 detik tentang Kael dan Aren. Adegan 1 (0-4 detik): Kael berdiri di balkon kota saat senja. Adegan 2 (4-8 detik): Aren datang membawa dua gelas kopi. Adegan 3 (8-16 detik): mereka mengobrol santai, Kael tersenyum. Adegan 4 (16-20 detik): Kael mengulurkan tangan, Aren tertawa. Musik latar lembut, tanpa teks di layar.'
+  },
+  {
+    title: 'Buat Akun Muse',
+    desc: 'Minta agen membuat akun Muse baru dari alamat email yang kamu berikan.',
+    text: 'Buatkan akun Muse baru dengan email ini: [ISI EMAIL]. Nama dari awal email, tanggal lahir 17 Desember 2000. Jangan pernah tekan tombol "Gabung ke daftar tunggu". Kabari saya kalau sudah selesai.'
+  },
+  {
+    title: 'Cek Kuota Akun',
+    desc: 'Minta agen memeriksa kuota token dan status akun Muse.',
+    text: 'Cek kuota token dan status akun Muse berikut: [NAMA AKUN]. Beri tahu saya sisa kuotanya dan apakah akunnya masih siap dipakai.'
+  },
+  {
+    title: 'Buat Email Permanen',
+    desc: 'Minta agen membuat alamat email permanen di domain kamu.',
+    text: 'Buatkan email permanen baru dengan nama [NAMA] di domain [DOMAIN]. Beri tahu saya alamat lengkapnya setelah dibuat.'
+  }
+];
+
+/* ---------- State ---------- */
+function defaultState(){
+  return { accounts: [], groups: [], history: [], agentNotes: [] };
+}
+function load(){
+  try {
+    var raw = localStorage.getItem(LS_KEY);
+    if (!raw) return defaultState();
+    var s = JSON.parse(raw);
+    if (!s || !Array.isArray(s.accounts)) return defaultState();
+    s.groups = Array.isArray(s.groups) ? s.groups : [];
+    s.history = Array.isArray(s.history) ? s.history : [];
+    s.agentNotes = Array.isArray(s.agentNotes) ? s.agentNotes : [];
+    return s;
+  } catch (e) { return defaultState(); }
+}
+function save(){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+}
+var state = load();
+
+/* ---------- Util ---------- */
+function uid(){ return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8); }
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function fmtTokens(n){
+  n = Number(n) || 0;
+  if (n >= 1000000000) {
+    var v = Math.round(n / 100000000) / 10;
+    return String(v).replace('.', ',') + ' M';
+  }
+  if (n >= 1000000) {
+    var j = Math.round(n / 100000) / 10;
+    return String(j).replace('.', ',') + ' jt';
+  }
+  return n.toLocaleString('id-ID');
+}
+function fmtFull(n){ return (Number(n) || 0).toLocaleString('id-ID'); }
+function fmtDate(ts){
+  try {
+    return new Date(ts).toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  } catch (e) { return ''; }
+}
+function $(id){ return document.getElementById(id); }
+var toastTimer = null;
+function toast(msg){
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+}
+function copyText(text, msg){
+  function done(){ toast(msg || 'Disalin'); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text){
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
+}
+function groupName(id){
+  if (!id) return 'Tanpa grup';
+  var g = state.groups.filter(function(x){ return x.id === id; })[0];
+  return g ? g.name : 'Tanpa grup';
+}
+
+/* ---------- Navigasi ---------- */
+var currentView = 'beranda';
+function showView(name){
+  currentView = name;
+  var views = document.querySelectorAll('.view');
+  for (var i = 0; i < views.length; i++) views[i].classList.remove('active');
+  $('view-' + name).classList.add('active');
+  var btns = document.querySelectorAll('.nav button');
+  for (var j = 0; j < btns.length; j++) {
+    btns[j].classList.toggle('active', btns[j].getAttribute('data-view') === name);
+  }
+  window.scrollTo(0, 0);
+  render();
+}
+var navBtns = document.querySelectorAll('.nav button');
+for (var nb = 0; nb < navBtns.length; nb++) {
+  navBtns[nb].addEventListener('click', function(){
+    showView(this.getAttribute('data-view'));
+  });
+}
+
+/* ---------- Modal ---------- */
+function openModal(id){ $(id).classList.add('open'); }
+function closeModal(id){ $(id).classList.remove('open'); }
+var modalBgs = document.querySelectorAll('.modal-bg');
+for (var mb = 0; mb < modalBgs.length; mb++) {
+  modalBgs[mb].addEventListener('click', function(e){
+    if (e.target === this) this.classList.remove('open');
+  });
+}
+
+/* ---------- Render: Beranda ---------- */
+function renderHome(){
+  var ready = state.accounts.filter(function(a){ return a.status === 'ready'; }).length;
+  $('stat-accounts').textContent = state.accounts.length;
+  $('stat-ready').textContent = ready;
+  $('stat-groups').textContent = state.groups.length;
+
+  var top = null;
+  state.accounts.forEach(function(a){
+    if (!top || (Number(a.quota) || 0) > (Number(top.quota) || 0)) top = a;
+  });
+  $('top-quota').textContent = top ? (top.name + ' — ' + fmtTokens(top.quota)) : '—';
+
+  // Lanjut terakhir
+  var recent = state.accounts.slice().sort(function(a, b){
+    return (b.lastUsed || 0) - (a.lastUsed || 0);
+  }).slice(0, 5);
+  var rl = $('recent-list');
+  if (!recent.length) {
+    rl.innerHTML = '<div class="card empty">Belum ada akun. Ketuk "+ Tambah Akun Muse" untuk menambahkan akun pertama kamu.</div>';
+  } else {
+    rl.innerHTML = recent.map(function(a){ return accountRow(a, true); }).join('');
+  }
+
+  // Perlu perhatian
+  var issues = state.accounts.filter(function(a){ return a.status === 'issue'; });
+  var ab = $('attention-box');
+  if (!issues.length) {
+    ab.className = 'card muted';
+    ab.textContent = 'Tidak ada akun bermasalah.';
+  } else {
+    ab.className = 'card';
+    ab.innerHTML = issues.map(function(a){
+      return '<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.07)"><b>' + esc(a.name) + '</b><br><span class="muted" style="font-size:13px">' + esc(a.email) + (a.notes ? ' — ' + esc(a.notes) : '') + '</span></div>';
+    }).join('');
+  }
+
+  // Ringkasan kuota
+  var total = state.accounts.reduce(function(s, a){ return s + (Number(a.quota) || 0); }, 0);
+  $('quota-total').textContent = fmtTokens(total);
+  var qb = $('quota-bars');
+  var byQuota = state.accounts.slice().sort(function(a, b){ return (Number(b.quota) || 0) - (Number(a.quota) || 0); }).slice(0, 5);
+  if (!byQuota.length) {
+    qb.innerHTML = '<p class="muted" style="margin-top:12px">Belum ada kuota. Tambah akun dan isi tokennya lewat Recharge Token.</p>';
+  } else {
+    var max = Math.max.apply(null, byQuota.map(function(a){ return Number(a.quota) || 0; })) || 1;
+    qb.innerHTML = byQuota.map(function(a){
+      var q = Number(a.quota) || 0;
+      var pct = Math.max(q > 0 ? 4 : 0, Math.round(q / max * 100));
+      return '<div class="quota-row"><div class="lbl"><span>' + esc(a.name) + '</span><b>' + fmtTokens(q) + '</b></div>' +
+        '<div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+    }).join('');
+  }
+}
+
+/* ---------- Kartu akun ---------- */
+function accountRow(a, compact){
+  var initial = (a.name || '?').trim().charAt(0).toUpperCase();
+  var badge = a.status === 'ready'
+    ? '<span class="badge ready">Siap dipakai</span>'
+    : '<span class="badge issue">Bermasalah</span>';
+  var sub = a.status === 'ready' ? 'Siap dilanjutkan' : 'Perlu perhatian';
+  var html = '<div class="acct" data-acct="' + esc(a.id) + '">' +
+    '<div class="avatar">' + esc(initial) + '</div>' +
+    '<div class="acct-info">' +
+      '<b>' + esc(a.name) + '</b>' +
+      '<span>' + esc(a.email) + '</span>' +
+      '<span>' + sub + '</span>' +
+      badge +
+      '<span class="quota-chip">Kuota: ' + fmtTokens(a.quota) + ' · ' + esc(groupName(a.groupId)) + '</span>' +
+      (a.notes ? '<span>' + esc(a.notes) + '</span>' : '') +
+      '<div class="row-actions">' +
+        '<button class="btn accent" data-act="proxy" data-id="' + esc(a.id) + '">Buka via Proxy US</button>' +
+        '<button class="btn" data-act="copy" data-id="' + esc(a.id) + '">Salin muse.ai</button>' +
+        '<button class="btn" data-act="direct" data-id="' + esc(a.id) + '">Buka langsung</button>' +
+        (compact ? '' :
+          '<button class="btn" data-act="edit" data-id="' + esc(a.id) + '">Ubah</button>' +
+          '<button class="btn danger" data-act="del" data-id="' + esc(a.id) + '">Hapus</button>') +
+      '</div>' +
+    '</div></div>';
+  return html;
+}
+
+/* ---------- Render: Akun ---------- */
+var accountFilter = 'all';
+function renderAccounts(){
+  var q = ($('search-account').value || '').trim().toLowerCase();
+  var list = state.accounts.filter(function(a){
+    if (accountFilter === 'ready' && a.status !== 'ready') return false;
+    if (accountFilter === 'issue' && a.status !== 'issue') return false;
+    if (q && (a.name || '').toLowerCase().indexOf(q) === -1 && (a.email || '').toLowerCase().indexOf(q) === -1) return false;
+    return true;
+  });
+  var el = $('account-list');
+  if (!state.accounts.length) {
+    el.innerHTML = '<div class="card empty">Belum ada akun. Tambah akun Muse pertama kamu di atas.</div>';
+  } else if (!list.length) {
+    el.innerHTML = '<div class="card empty">Tidak ada akun yang cocok dengan pencarian/filter.</div>';
+  } else {
+    el.innerHTML = list.map(function(a){ return accountRow(a, false); }).join('');
+  }
+}
+
+/* ---------- Render: Grup ---------- */
+function renderGroups(){
+  var el = $('group-list');
+  if (!state.groups.length) {
+    el.innerHTML = '<div class="card empty">Belum ada grup. Buat grup pertama kamu di atas.</div>';
+    return;
+  }
+  el.innerHTML = state.groups.map(function(g){
+    var members = state.accounts.filter(function(a){ return a.groupId === g.id; });
+    var names = members.length
+      ? members.map(function(a){ return esc(a.name); }).join(', ')
+      : '<span class="muted">Belum ada akun di grup ini.</span>';
+    return '<div class="card" style="margin-bottom:12px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">' +
+      '<b style="font-size:16px">' + esc(g.name) + '</b>' +
+      '<span class="badge ready">' + members.length + ' akun</span></div>' +
+      '<p class="muted" style="font-size:13px;margin-top:8px">' + names + '</p>' +
+      '<div class="row-actions"><button class="btn danger" data-group-del="' + esc(g.id) + '">Hapus Grup</button></div>' +
+      '</div>';
+  }).join('');
+}
+
+/* ---------- Render: Toko ---------- */
+function renderToko(){
+  var total = state.accounts.reduce(function(s, a){ return s + (Number(a.quota) || 0); }, 0);
+  $('toko-total').textContent = fmtTokens(total);
+  var recharged = state.history.reduce(function(s, h){ return s + (Number(h.amount) || 0); }, 0);
+  $('toko-recharged').textContent = fmtTokens(recharged);
+  var el = $('history-list');
+  if (!state.history.length) {
+    el.innerHTML = '<div class="empty">Belum ada riwayat isi token. Isi token lewat tombol "Recharge Token" di Beranda.</div>';
+    return;
+  }
+  var items = state.history.slice().sort(function(a, b){ return b.at - a.at; });
+  el.innerHTML = items.map(function(h){
+    return '<div class="history-item"><div><b>+' + fmtTokens(h.amount) + '</b> ke ' + esc(h.name) +
+      '<small>' + fmtDate(h.at) + '</small></div>' +
+      '<span class="amt">' + fmtFull(h.amount) + '</span></div>';
+  }).join('');
+}
+
+/* ---------- Render: Skill ---------- */
+function renderSkills(){
+  $('template-list').innerHTML = TEMPLATES.map(function(t, i){
+    return '<div class="card template"><b>' + esc(t.title) + '</b><p>' + esc(t.desc) + '</p>' +
+      '<div class="row-actions">' +
+      '<button class="btn accent" data-tpl-use="' + i + '">Pakai Template</button>' +
+      '<button class="btn" data-tpl-copy="' + i + '">Salin Teks</button>' +
+      '</div></div>';
+  }).join('');
+}
+
+/* ---------- Render: Catatan agen ---------- */
+function renderAgentNotes(){
+  var el = $('agent-notes-list');
+  if (!state.agentNotes.length) {
+    el.innerHTML = '<p class="muted" style="font-size:13px">Belum ada pesan tersimpan.</p>';
+    return;
+  }
+  var items = state.agentNotes.slice().sort(function(a, b){ return b.at - a.at; });
+  el.innerHTML = items.map(function(n){
+    return '<div class="note-item"><div>' + esc(n.text).replace(/\n/g, '<br>') + '</div>' +
+      '<small>' + fmtDate(n.at) + (n.fileName ? ' · Berkas: ' + esc(n.fileName) : '') + '</small>' +
+      '<div class="row-actions">' +
+      '<button class="btn" data-note-copy="' + esc(n.id) + '">Salin</button>' +
+      '<button class="btn danger" data-note-del="' + esc(n.id) + '">Hapus</button>' +
+      '</div></div>';
+  }).join('');
+}
+
+/* ---------- Render utama ---------- */
+function render(){
+  renderHome();
+  renderAccounts();
+  renderGroups();
+  renderToko();
+  renderSkills();
+  renderAgentNotes();
+}
+
+/* ---------- Aksi akun (delegasi klik) ---------- */
+document.addEventListener('click', function(e){
+  var t = e.target;
+  var actBtn = t.closest ? t.closest('[data-act]') : null;
+  if (actBtn) {
+    var id = actBtn.getAttribute('data-id');
+    var act = actBtn.getAttribute('data-act');
+    var acct = state.accounts.filter(function(a){ return a.id === id; })[0];
+    if (!acct) return;
+    if (act === 'proxy') {
+      acct.lastUsed = Date.now();
+      save(); render();
+      window.open(PROXY_URL, '_blank', 'noopener');
+      toast('Membuka muse.ai lewat proxy US…');
+    } else if (act === 'copy') {
+      copyText(MUSE_URL, 'Alamat muse.ai disalin');
+    } else if (act === 'direct') {
+      acct.lastUsed = Date.now();
+      save(); render();
+      window.open(MUSE_URL, '_blank', 'noopener');
+    } else if (act === 'edit') {
+      openAccountModal(acct);
+    } else if (act === 'del') {
+      if (confirm('Hapus akun "' + acct.name + '"? Riwayat isi tokennya tetap tersimpan.')) {
+        state.accounts = state.accounts.filter(function(a){ return a.id !== id; });
+        save(); render();
+        toast('Akun dihapus');
+      }
+    }
+    return;
+  }
+  var gdel = t.closest ? t.closest('[data-group-del]') : null;
+  if (gdel) {
+    var gid = gdel.getAttribute('data-group-del');
+    var g = state.groups.filter(function(x){ return x.id === gid; })[0];
+    if (g && confirm('Hapus grup "' + g.name + '"? Akun di dalamnya jadi tanpa grup.')) {
+      state.groups = state.groups.filter(function(x){ return x.id !== gid; });
+      state.accounts.forEach(function(a){ if (a.groupId === gid) a.groupId = null; });
+      save(); render();
+      toast('Grup dihapus');
+    }
+    return;
+  }
+  var tu = t.closest ? t.closest('[data-tpl-use]') : null;
+  if (tu) {
+    var ti = Number(tu.getAttribute('data-tpl-use'));
+    $('f-agent-text').value = TEMPLATES[ti].text;
+    openModal('modal-agent');
+    return;
+  }
+  var tc = t.closest ? t.closest('[data-tpl-copy]') : null;
+  if (tc) {
+    var ci = Number(tc.getAttribute('data-tpl-copy'));
+    copyText(TEMPLATES[ci].text, 'Template disalin');
+    return;
+  }
+  var nc = t.closest ? t.closest('[data-note-copy]') : null;
+  if (nc) {
+    var nid = nc.getAttribute('data-note-copy');
+    var note = state.agentNotes.filter(function(n){ return n.id === nid; })[0];
+    if (note) copyText(note.text, 'Pesan disalin');
+    return;
+  }
+  var nd = t.closest ? t.closest('[data-note-del]') : null;
+  if (nd) {
+    var did = nd.getAttribute('data-note-del');
+    if (confirm('Hapus pesan ini?')) {
+      state.agentNotes = state.agentNotes.filter(function(n){ return n.id !== did; });
+      save(); render();
+      toast('Pesan dihapus');
+    }
+    return;
+  }
+});
+
+/* ---------- Modal akun ---------- */
+function fillGroupSelect(selectEl, selectedId){
+  selectEl.innerHTML = '<option value="">Tanpa grup</option>' +
+    state.groups.map(function(g){
+      return '<option value="' + esc(g.id) + '"' + (g.id === selectedId ? ' selected' : '') + '>' + esc(g.name) + '</option>';
+    }).join('');
+}
+function openAccountModal(acct){
+  fillGroupSelect($('f-group'), acct ? acct.groupId : '');
+  if (acct) {
+    $('account-modal-title').textContent = 'Ubah Akun Muse';
+    $('f-acct-id').value = acct.id;
+    $('f-name').value = acct.name || '';
+    $('f-email').value = acct.email || '';
+    $('f-status').value = acct.status || 'ready';
+    $('f-quota').value = acct.quota != null ? acct.quota : 0;
+    $('f-notes').value = acct.notes || '';
+  } else {
+    $('account-modal-title').textContent = 'Tambah Akun Muse';
+    $('f-acct-id').value = '';
+    $('f-name').value = '';
+    $('f-email').value = '';
+    $('f-status').value = 'ready';
+    $('f-quota').value = '';
+    $('f-notes').value = '';
+  }
+  openModal('modal-account');
+}
+$('btn-add-account').addEventListener('click', function(){ openAccountModal(null); });
+$('btn-add-account-2').addEventListener('click', function(){ openAccountModal(null); });
+$('btn-cancel-account').addEventListener('click', function(){ closeModal('modal-account'); });
+$('btn-save-account').addEventListener('click', function(){
+  var name = $('f-name').value.trim();
+  var email = $('f-email').value.trim();
+  if (!name) { toast('Nama akun wajib diisi'); $('f-name').focus(); return; }
+  if (!email || email.indexOf('@') === -1) { toast('Email tidak valid'); $('f-email').focus(); return; }
+  var quota = Math.max(0, Math.floor(Number($('f-quota').value) || 0));
+  var id = $('f-acct-id').value;
+  var data = {
+    name: name,
+    email: email,
+    status: $('f-status').value,
+    quota: quota,
+    groupId: $('f-group').value || null,
+    notes: $('f-notes').value.trim()
+  };
+  if (id) {
+    var a = state.accounts.filter(function(x){ return x.id === id; })[0];
+    if (a) {
+      a.name = data.name; a.email = data.email; a.status = data.status;
+      a.quota = data.quota; a.groupId = data.groupId; a.notes = data.notes;
+      toast('Akun diperbarui');
+    }
+  } else {
+    data.id = uid();
+    data.lastUsed = 0;
+    state.accounts.push(data);
+    toast('Akun ditambahkan');
+  }
+  save(); render();
+  closeModal('modal-account');
+});
+
+/* ---------- Modal recharge ---------- */
+var rechargeChips = $('recharge-chips');
+rechargeChips.innerHTML = QUICK_AMOUNTS.map(function(q, i){
+  return '<button type="button" class="chip" data-amt="' + q.value + '">' + q.label + '</button>';
+}).join('');
+rechargeChips.addEventListener('click', function(e){
+  var c = e.target.closest ? e.target.closest('[data-amt]') : null;
+  if (!c) return;
+  var chips = rechargeChips.querySelectorAll('.chip');
+  for (var i = 0; i < chips.length; i++) chips[i].classList.remove('on');
+  c.classList.add('on');
+  $('f-recharge-amount').value = c.getAttribute('data-amt');
+});
+function openRechargeModal(){
+  if (!state.accounts.length) {
+    toast('Belum ada akun. Tambah akun dulu.');
+    return;
+  }
+  $('f-recharge-account').innerHTML = state.accounts.map(function(a){
+    return '<option value="' + esc(a.id) + '">' + esc(a.name) + ' — kuota ' + fmtTokens(a.quota) + '</option>';
+  }).join('');
+  $('f-recharge-amount').value = '';
+  var chips = rechargeChips.querySelectorAll('.chip');
+  for (var i = 0; i < chips.length; i++) chips[i].classList.remove('on');
+  openModal('modal-recharge');
+}
+$('btn-recharge').addEventListener('click', openRechargeModal);
+$('btn-cancel-recharge').addEventListener('click', function(){ closeModal('modal-recharge'); });
+$('btn-do-recharge').addEventListener('click', function(){
+  var acctId = $('f-recharge-account').value;
+  var amount = Math.floor(Number($('f-recharge-amount').value) || 0);
+  if (!acctId) { toast('Pilih akun tujuan dulu'); return; }
+  if (amount <= 0) { toast('Masukkan jumlah token yang valid'); $('f-recharge-amount').focus(); return; }
+  var a = state.accounts.filter(function(x){ return x.id === acctId; })[0];
+  if (!a) return;
+  a.quota = (Number(a.quota) || 0) + amount;
+  state.history.push({ id: uid(), accountId: a.id, name: a.name, amount: amount, at: Date.now() });
+  save(); render();
+  closeModal('modal-recharge');
+  toast('+' + fmtTokens(amount) + ' token ke ' + a.name);
+});
+
+/* ---------- Modal kirim ke agen ---------- */
+$('btn-send-agent').addEventListener('click', function(){
+  $('f-agent-text').value = '';
+  $('f-agent-file').value = '';
+  $('agent-file-hint').textContent = '';
+  openModal('modal-agent');
+});
+$('btn-cancel-agent').addEventListener('click', function(){ closeModal('modal-agent'); });
+$('f-agent-file').addEventListener('change', function(){
+  var f = this.files && this.files[0];
+  $('agent-file-hint').textContent = f ? ('Dipilih: ' + f.name + ' (' + Math.round(f.size / 1024) + ' KB) — hanya nama berkas yang dicatat.') : '';
+});
+$('btn-save-agent').addEventListener('click', function(){
+  var text = $('f-agent-text').value.trim();
+  if (!text) { toast('Tulis pesan dulu'); $('f-agent-text').focus(); return; }
+  var f = $('f-agent-file').files && $('f-agent-file').files[0];
+  state.agentNotes.push({
+    id: uid(),
+    text: text,
+    fileName: f ? f.name : '',
+    at: Date.now()
+  });
+  save(); render();
+  $('f-agent-text').value = '';
+  $('f-agent-file').value = '';
+  $('agent-file-hint').textContent = '';
+  toast('Pesan tersimpan');
+});
+
+/* ---------- Pencarian & filter akun ---------- */
+$('search-account').addEventListener('input', renderAccounts);
+var filterChips = document.querySelectorAll('.filter-row .chip');
+for (var fc = 0; fc < filterChips.length; fc++) {
+  filterChips[fc].addEventListener('click', function(){
+    for (var i = 0; i < filterChips.length; i++) filterChips[i].classList.remove('on');
+    this.classList.add('on');
+    accountFilter = this.getAttribute('data-filter');
+    renderAccounts();
+  });
+}
+
+/* ---------- Grup: buat ---------- */
+$('btn-create-group').addEventListener('click', function(){
+  var name = $('new-group-name').value.trim();
+  if (!name) { toast('Nama grup wajib diisi'); $('new-group-name').focus(); return; }
+  var dup = state.groups.some(function(g){ return g.name.toLowerCase() === name.toLowerCase(); });
+  if (dup) { toast('Grup dengan nama itu sudah ada'); return; }
+  state.groups.push({ id: uid(), name: name });
+  $('new-group-name').value = '';
+  save(); render();
+  toast('Grup "' + name + '" dibuat');
+});
+$('new-group-name').addEventListener('keydown', function(e){
+  if (e.key === 'Enter') $('btn-create-group').click();
+});
+
+/* ---------- Saya: ekspor / impor / reset ---------- */
+$('btn-export').addEventListener('click', function(){
+  var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'multihub-data.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  toast('Data diekspor');
+});
+$('btn-import').addEventListener('click', function(){ $('import-file').click(); });
+$('import-file').addEventListener('change', function(){
+  var f = this.files && this.files[0];
+  if (!f) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try {
+      var s = JSON.parse(reader.result);
+      if (!s || !Array.isArray(s.accounts)) throw new Error('format');
+      state = {
+        accounts: s.accounts,
+        groups: Array.isArray(s.groups) ? s.groups : [],
+        history: Array.isArray(s.history) ? s.history : [],
+        agentNotes: Array.isArray(s.agentNotes) ? s.agentNotes : []
+      };
+      save(); render();
+      toast('Data diimpor');
+    } catch (e) {
+      toast('File tidak valid');
+    }
+  };
+  reader.readAsText(f);
+  this.value = '';
+});
+$('btn-reset').addEventListener('click', function(){
+  if (confirm('Hapus SEMUA data MultiHub di browser ini? Tindakan ini tidak bisa dibatalkan.')) {
+    try { localStorage.removeItem(LS_KEY); } catch (e) {}
+    state = defaultState();
+    render();
+    toast('Semua data dihapus');
+  }
+});
+
+/* ---------- Mulai ---------- */
+render();
+})();
+</script>
+</body>
+</html>
